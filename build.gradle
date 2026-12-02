@@ -148,11 +148,56 @@ startShadowScripts {
 
 
 /**
+ * Replace a marker in generated launcher script text, failing the build when the marker is missing.
+ *
+ * Gradle generates these launchers from templates inside its own distribution, so a Gradle
+ * upgrade can reword them.  Failing loudly beats silently dropping a launcher feature.
+ *
+ * @param scriptName The generated script being customized, for the failure message.
+ * @param content The script text to update.
+ * @param marker The exact text the generated script is expected to contain.
+ * @param replacement The text to put in its place.
+ * @param firstOnly Replace only the first occurrence instead of every occurrence.
+ * @return The updated script text.
+ */
+static String replaceLauncherText( String scriptName, String content, String marker, String replacement, boolean firstOnly = false ) {
+	if ( !content.contains( marker ) ) {
+		throw new GradleException( """\
+BoxLang Miniserver launcher customization failed for ${scriptName}.
+
+WHAT THIS MEANS
+Gradle creates this launcher from a template inside the Gradle distribution, and this build then
+patches the generated script with the text below.  That text is no longer there, so whatever the
+patch adds to the launcher (AppCDS caching, launcher config files, JVM args from the environment,
+...) is missing from it.  Nothing else fails, which is why this stops the build instead of letting
+it pass quietly.
+
+  Generated script : ${scriptName}
+  Expected to find : ${marker}
+
+HOW TO FIX
+1. Look at the generated script and find the text the new template uses for the same thing.
+2. Update the marker in the matching replaceLauncherText( ... ) call in build.gradle, either in
+   ext.customizeUnixScript or ext.customizeWindowsScript.
+3. Re-run the build and confirm the launcher contains the patch again.
+""" )
+	}
+	if ( firstOnly ) {
+		return content.replaceFirst(
+			java.util.regex.Pattern.quote( marker ),
+			java.util.regex.Matcher.quoteReplacement( replacement )
+		)
+	}
+	return content.replace( marker, replacement )
+}
+
+/**
  * Add .env file loading support to Unix script with --envfile argument support.
  * Also injects AppCDS -Xshare:on flag when boxlang.jsa is present alongside the JAR.
  */
 ext.customizeUnixScript = { File scriptFile ->
 	def content = scriptFile.text
+	def launcherConfigScript = file( 'scripts/launcher-config.sh' ).text
 
 	// AppCDS: auto-generate a class-data archive on first run into the BoxLang cache dir
 	// and activate it on subsequent runs.  No .jsa is shipped in the distribution —
@@ -205,10 +250,21 @@ fi
 ######################################
 '''
 
-	// Insert env-loader and AppCDS together before the JVM detection line.
-	content = content.replace(
+	// Insert the launcher config and AppCDS together before the JVM detection line.
+	content = replaceLauncherText(
+		scriptFile.name,
+		content,
 		'# Determine the Java command to use to start the JVM.',
-		appCdsSnippet + '# Determine the Java command to use to start the JVM.'
+		launcherConfigScript + appCdsSnippet + '# Determine the Java command to use to start the JVM.'
+	)
+
+	// The launcher config supplies the JVM args, including the process layer, so the generated
+	// opts variable is replaced to avoid applying the process layer twice
+	content = replaceLauncherText(
+		scriptFile.name,
+		content,
+		'"$DEFAULT_JVM_OPTS $JAVA_OPTS $BOXLANG_MINISERVER_OPTS"',
+		'"$DEFAULT_JVM_OPTS $JAVA_OPTS $_BL_CFG_JVM_ARGS"'
 	)
 
 	scriptFile.text = content
@@ -221,6 +277,18 @@ fi
  */
 ext.customizeWindowsScript = { File scriptFile ->
 	def content = scriptFile.text
+	def launcherConfigScript = file( 'scripts/launcher-config.bat' ).text
+
+	// The launcher config snippet and the AppCDS block both use delayed expansion
+	if ( !content.contains( '@setlocal enabledelayedexpansion' ) ) {
+		content = replaceLauncherText(
+			scriptFile.name,
+			content,
+			'@echo off',
+			'@echo off\r\n@setlocal enabledelayedexpansion',
+			true
+		)
+	}
 
 	// Inject AppCDS JVM flags for Windows: auto-generate cache on first run.
 	// Cache dir resolution: --serverHome/-s arg > %BOXLANG_HOME% env > %USERPROFILE%\.boxlang
@@ -262,16 +330,21 @@ ext.customizeWindowsScript = { File scriptFile ->
 		'@rem End AppCDS\r\n' +
 		'@rem ######################################\r\n\r\n'
 
-	// Insert both blocks together: AppCDS first, then env-loader, both before "Setup the command line"
-	content = content.replace(
+	// Insert the launcher config and AppCDS together, both before "Setup the command line"
+	content = replaceLauncherText(
+		scriptFile.name,
+		content,
 		'@rem Setup the command line',
-		appCdsSnippet + '@rem Setup the command line'
+		appCdsSnippet + launcherConfigScript + '@rem Setup the command line'
 	)
 
-	// Replace CMD_LINE_ARGS with filtered arguments after it's set
-	content = content.replaceFirst(
-		/(set CMD_LINE_ARGS=%\*)/,
-		'$1\r\nif defined CMD_LINE_ARGS_TEMP set CMD_LINE_ARGS=%CMD_LINE_ARGS_TEMP%'
+	// The launcher config supplies the JVM args, including the process layer, so the generated
+	// opts variable is replaced to avoid applying the process layer twice
+	content = replaceLauncherText(
+		scriptFile.name,
+		content,
+		'%JAVA_OPTS% %BOXLANG_MINISERVER_OPTS%',
+		'%JAVA_OPTS% %_BL_CFG_JVM_ARGS%'
 	)
 
 	scriptFile.text = content
