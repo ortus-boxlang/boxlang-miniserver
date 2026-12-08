@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-08
+
 ## [1.20.0] - 2026-12-04
 
 ## [1.19.0] - 2026-11-03
@@ -97,7 +99,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * * *
 
-[unreleased]: https://github.com/ortus-boxlang/boxlang-miniserver/compare/v1.20.0...HEAD
+[unreleased]: https://github.com/ortus-boxlang/boxlang-miniserver/compare/v1.20.1...HEAD
+[1.20.1]: https://github.com/ortus-boxlang/boxlang-miniserver/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/ortus-boxlang/boxlang-miniserver/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/ortus-boxlang/boxlang-miniserver/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/ortus-boxlang/boxlang-miniserver/compare/v1.17.6...v1.18.0
