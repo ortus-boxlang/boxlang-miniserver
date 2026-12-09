@@ -72,16 +72,19 @@ public class MiniServerConfig {
 	// -------------------------------------------------------------------------
 
 	/** Default port to listen on */
-	public static final int					DEFAULT_PORT			= 8080;
+	public static final int					DEFAULT_PORT				= 8080;
 
 	/** Default host to bind to */
-	public static final String				DEFAULT_HOST			= "0.0.0.0";
+	public static final String				DEFAULT_HOST				= "0.0.0.0";
 
 	/** Default rewrite target file when URL rewrites are enabled */
-	public static final String				DEFAULT_REWRITE_FILE	= "index.bxm";
+	public static final String				DEFAULT_REWRITE_FILE		= "index.bxm";
 
 	/** Default BoxLang file pattern for request routing */
-	public static final String				DEFAULT_PASS_PREDICATE	= "regex( '^(/.+?\\.cfml|/.+?\\.cf[cms]|.+?\\.bx[ms]{0,1})(/.*)?$' )";
+	public static final String				DEFAULT_PASS_PREDICATE		= "regex( '^(/.+?\\.cfml|/.+?\\.cf[cms]|.+?\\.bx[ms]{0,1})(/.*)?$' )";
+
+	/** Default for serving a browsable directory listing when a request maps to a directory without a welcome file */
+	public static final boolean				DEFAULT_DIRECTORY_LISTING	= false;
 
 	// -------------------------------------------------------------------------
 	// Default Undertow / XNIO Option Maps
@@ -173,6 +176,9 @@ public class MiniServerConfig {
 	/** Use proxy-provided client address headers. Default: false */
 	public Boolean				useProxyHeaders		= false;
 
+	/** Serve a browsable directory listing for directory requests with no welcome file. Default: {@value #DEFAULT_DIRECTORY_LISTING} */
+	public Boolean				directoryListing	= DEFAULT_DIRECTORY_LISTING;
+
 	/** Path to a .env file to load. Null means auto-detect from webroot. */
 	public String				envFile				= null;
 
@@ -250,6 +256,7 @@ public class MiniServerConfig {
 		config.healthCheck			= Boolean.parseBoolean( envVars.getOrDefault( "BOXLANG_HEALTH_CHECK", "false" ) );
 		config.healthCheckSecure	= Boolean.parseBoolean( envVars.getOrDefault( "BOXLANG_HEALTH_CHECK_SECURE", "false" ) );
 		config.useProxyHeaders		= Boolean.parseBoolean( envVars.getOrDefault( "BOXLANG_USE_PROXY_HEADERS", "false" ) );
+		config.directoryListing		= Boolean.parseBoolean( envVars.getOrDefault( "BOXLANG_DIRECTORY_LISTING", "false" ) );
 		config.passPredicate		= envVars.getOrDefault( "BOXLANG_PASS_PREDICATE", DEFAULT_PASS_PREDICATE );
 
 		// 2. JSON configuration file
@@ -330,6 +337,8 @@ public class MiniServerConfig {
 				config.healthCheckSecure = true;
 			} else if ( arg.equalsIgnoreCase( "--use-proxy-headers" ) ) {
 				config.useProxyHeaders = true;
+			} else if ( arg.equalsIgnoreCase( "--directory-listing" ) ) {
+				config.directoryListing = true;
 			} else if ( arg.equalsIgnoreCase( "--pass-predicate" ) ) {
 				if ( i + 1 >= args.length ) {
 					throw new IllegalArgumentException( "Pass predicate argument requires a value" );
@@ -422,6 +431,9 @@ public class MiniServerConfig {
 			}
 			if ( jsonConfig.containsKey( "useProxyHeaders" ) && jsonConfig.get( "useProxyHeaders" ) != null ) {
 				useProxyHeaders = BooleanCaster.cast( jsonConfig.get( "useProxyHeaders" ) );
+			}
+			if ( jsonConfig.containsKey( "directoryListing" ) && jsonConfig.get( "directoryListing" ) != null ) {
+				directoryListing = BooleanCaster.cast( jsonConfig.get( "directoryListing" ) );
 			}
 			if ( jsonConfig.containsKey( "envFile" ) && jsonConfig.get( "envFile" ) != null ) {
 				envFile = StringCaster.cast( jsonConfig.get( "envFile" ) );

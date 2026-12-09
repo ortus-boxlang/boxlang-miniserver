@@ -124,6 +124,11 @@ public class MiniServerConfigTest {
 	}
 
 	@Test
+	void testNewInstance_directoryListing_defaultsToFalse() {
+		assertThat( new MiniServerConfig().directoryListing ).isFalse();
+	}
+
+	@Test
 	void testNewInstance_warmupUrls_defaultsToEmptyList() {
 		assertThat( new MiniServerConfig().warmupUrls ).isEmpty();
 	}
@@ -192,6 +197,26 @@ public class MiniServerConfigTest {
 		config.applyJson( tmp.toString() );
 
 		assertThat( config.useProxyHeaders ).isTrue();
+	}
+
+	@Test
+	void testApplyJson_directoryListing_parsed() throws IOException {
+		Path				tmp		= writeTempJson( "{ \"directoryListing\": true }" );
+
+		MiniServerConfig	config	= new MiniServerConfig();
+		config.applyJson( tmp.toString() );
+
+		assertThat( config.directoryListing ).isTrue();
+	}
+
+	@Test
+	void testApplyJson_directoryListing_absent_keepsDefault() throws IOException {
+		Path				tmp		= writeTempJson( "{ \"port\": 9090 }" );
+
+		MiniServerConfig	config	= new MiniServerConfig();
+		config.applyJson( tmp.toString() );
+
+		assertThat( config.directoryListing ).isFalse();
 	}
 
 	@Test
@@ -324,6 +349,18 @@ public class MiniServerConfigTest {
 	void testFromArgs_useProxyHeaders_flag() {
 		MiniServerConfig config = MiniServerConfig.fromArgs( new String[] { "--use-proxy-headers" } );
 		assertThat( config.useProxyHeaders ).isTrue();
+	}
+
+	@Test
+	void testFromArgs_directoryListing_flag() {
+		MiniServerConfig config = MiniServerConfig.fromArgs( new String[] { "--directory-listing" } );
+		assertThat( config.directoryListing ).isTrue();
+	}
+
+	@Test
+	void testFromArgs_noDirectoryListingFlag_defaultsToFalse() {
+		MiniServerConfig config = MiniServerConfig.fromArgs( new String[] { "--port", "9090" } );
+		assertThat( config.directoryListing ).isFalse();
 	}
 
 	@Test

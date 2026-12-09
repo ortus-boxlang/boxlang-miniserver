@@ -45,6 +45,7 @@ All the following options are supported in the JSON configuration file:
 | `healthCheck` | boolean | false | Enable health check endpoints |
 | `healthCheckSecure` | boolean | false | Restrict detailed health info to localhost only |
 | `useProxyHeaders` | boolean | false | Use `X-Forwarded-*` headers supplied by a trusted reverse proxy |
+| `directoryListing` | boolean | false | Serve a browsable directory listing when a directory is requested with no welcome file |
 | `envFile` | string | null | Path to custom environment file (relative or absolute) |
 | `passPredicate` | string | *(see below)* | Undertow predicate expression that determines which requests are routed to BoxLang |
 | `warmupUrl` | string | null | Single URL to call after server starts (for application warmup) |
@@ -110,6 +111,7 @@ All the following options are supported in the JSON configuration file:
   "healthCheck": true,
   "healthCheckSecure": false,
   "useProxyHeaders": false,
+  "directoryListing": false,
   "envFile": ".env.production",
   "passPredicate": "regex( '^(/.+?\\.cfml|/.+?\\.cf[cms]|.+?\\.bx[ms]{0,1})(/.*)?$' )",
   "warmupUrl": "/index.bxm"
@@ -284,6 +286,18 @@ Only enable this setting when direct access to the MiniServer is restricted to t
 | `miniserver.json` | `"useProxyHeaders": true` |
 | CLI argument | `--use-proxy-headers` |
 | Environment variable | `BOXLANG_USE_PROXY_HEADERS=true` |
+
+## Directory Listing
+
+By default, requesting a directory that has no welcome file returns a `403 Forbidden` and the directory contents are never exposed.
+
+Set `directoryListing` to `true` to instead serve a browsable HTML listing of the directory contents. Enable this only for directories that are intentionally public, as it exposes every file the static resource handler can serve.
+
+| Method | Example |
+|--------|---------|
+| `miniserver.json` | `"directoryListing": true` |
+| CLI argument | `--directory-listing` |
+| Environment variable | `BOXLANG_DIRECTORY_LISTING=true` |
 
 ## Configuration Priority
 

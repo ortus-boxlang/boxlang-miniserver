@@ -271,6 +271,7 @@ public class MiniServer {
 		System.out.println( "  - Health Check: " + config.healthCheck );
 		System.out.println( "  - Health Check Secure: " + config.healthCheckSecure );
 		System.out.println( "  - Use Proxy Headers: " + config.useProxyHeaders );
+		System.out.println( "  - Directory Listing: " + config.directoryListing );
 		System.out.println( "+ Starting BoxLang Runtime..." );
 
 		// Startup the runtime
@@ -507,7 +508,7 @@ public class MiniServer {
 		        new BLHandler( webRootPath.toString(), validatedAliases ),
 		        new SecurityHandler(
 		            new ResourceHandler( resourceManager )
-		                .setDirectoryListingEnabled( true )
+		                .setDirectoryListingEnabled( config.directoryListing )
 		        )
 		    ),
 		    resourceManager,
@@ -515,6 +516,9 @@ public class MiniServer {
 		);
 
 		System.out.println( "+ Security protection enabled - blocking hidden or sensitive files" );
+		if ( config.directoryListing ) {
+			System.out.println( "+ Directory listing enabled - serving directory contents when no welcome file exists" );
+		}
 
 		// Conditionally add health check handler
 		HttpHandler nextHandler;
@@ -766,6 +770,7 @@ public class MiniServer {
 		System.out.println( "    \"healthCheck\": true," );
 		System.out.println( "    \"healthCheckSecure\": false," );
 		System.out.println( "    \"useProxyHeaders\": false," );
+		System.out.println( "    \"directoryListing\": false," );
 		System.out.println( "    \"envFile\": \".env.local\"," );
 		System.out.println( "    \"passPredicate\": \"regex( '^(/.+?\\\\.cfml|/.+?\\\\.cf[cms]|.+?\\\\.bx[ms]{0,1})(/.*)?$' )\"," );
 		System.out.println( "    \"warmupUrl\": \"/index.bxm\"," );
@@ -785,6 +790,7 @@ public class MiniServer {
 		System.out.println( "      --health-check      ❤️  Enable health check endpoints (/health, /health/ready, /health/live)" );
 		System.out.println( "      --health-check-secure 🔒 Restrict detailed health info to localhost only" );
 		System.out.println( "      --use-proxy-headers 🛡️  Use X-Forwarded-* headers supplied by a trusted proxy" );
+		System.out.println( "      --directory-listing 📂 Serve a browsable directory listing when no welcome file exists (default: false)" );
 		System.out.println( "      --warmup-url <URL>  🔥 URL to call after server starts (can be repeated for multiple URLs)" );
 		System.out.println( "      --pass-predicate <EXPR> 🎯 Undertow predicate for BoxLang request routing (overrides default file-extension matching)" );
 		System.out.println();
@@ -800,6 +806,7 @@ public class MiniServer {
 		System.out.println( "  BOXLANG_HEALTH_CHECK    ❤️  Enable health check endpoints (true/false)" );
 		System.out.println( "  BOXLANG_HEALTH_CHECK_SECURE 🔒 Restrict detailed health info to localhost only (true/false)" );
 		System.out.println( "  BOXLANG_USE_PROXY_HEADERS 🛡️  Use X-Forwarded-* headers from a trusted proxy (true/false)" );
+		System.out.println( "  BOXLANG_DIRECTORY_LISTING 📂 Serve a browsable directory listing when no welcome file exists (true/false)" );
 		System.out.println( "  BOXLANG_PASS_PREDICATE  🎯 Undertow predicate for BoxLang request routing" );
 		System.out.println( "  JAVA_OPTS               ⚙️  Java Virtual Machine options and system properties" );
 		System.out.println();

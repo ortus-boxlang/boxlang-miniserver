@@ -44,6 +44,7 @@ Example `miniserver.json`:
   "healthCheck": true,
   "healthCheckSecure": false,
   "useProxyHeaders": false,
+  "directoryListing": false,
   "envFile": null,
   "passPredicate": null,
   "undertowOptions": {
@@ -66,6 +67,7 @@ Example `miniserver.json`:
 - `healthCheck` (boolean) - Enable health check endpoints
 - `healthCheckSecure` (boolean) - Restrict detailed health info to localhost only
 - `useProxyHeaders` (boolean) - Use `X-Forwarded-*` headers from a trusted reverse proxy
+- `directoryListing` (boolean) - Serve a browsable directory listing when a directory is requested with no welcome file (default: false)
 - `envFile` (string) - Path to custom environment file
 - `passPredicate` (string) - Undertow predicate expression for BoxLang request routing (default: matches `.bxm`, `.bxs`, `.bx`, `.cfm`, `.cfc`, `.cfs`, `.cfml` extensions)
 - `warmupUrl` (string) - Single URL to call after server starts
