@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- BL-2824 `/file.cfm/` (single trailing slash) and other script-plus-path-info URLs were rewritten to the framework file when `--rewrites` was enabled, causing a 500. Script templates followed by path info are now never rewritten.
+
 ## [1.20.1] - 2026-12-08
 
 ## [1.20.0] - 2026-12-04
