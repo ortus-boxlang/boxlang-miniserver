@@ -46,11 +46,11 @@ import ortus.boxlang.web.MiniServer;
  */
 public class FrameworkRewritesBuilderTest {
 
-	private static Undertow					server;
-	private static int						port;
-	private static ResourceManager			previousResourceManager;
+	private static Undertow							server;
+	private static int								port;
+	private static ResourceManager					previousResourceManager;
 	private static final AtomicReference<String>	seenPath	= new AtomicReference<>();
-	private static final HttpClient			client		= HttpClient.newHttpClient();
+	private static final HttpClient					client		= HttpClient.newHttpClient();
 
 	@BeforeAll
 	static void setUp( @TempDir Path webroot ) throws Exception {
@@ -65,10 +65,10 @@ public class FrameworkRewritesBuilderTest {
 		server						= Undertow.builder()
 		    .addHttpListener( 0, "127.0.0.1" )
 		    .setHandler( new FrameworkRewritesBuilder().build( Map.of( "fileName", "index.bxm" ) ).wrap( exchange -> {
-			    seenPath.set( exchange.getRelativePath() );
-			    exchange.setStatusCode( 200 );
-			    exchange.endExchange();
-		    } ) )
+										    seenPath.set( exchange.getRelativePath() );
+										    exchange.setStatusCode( 200 );
+										    exchange.endExchange();
+									    } ) )
 		    .build();
 		server.start();
 		port = ( ( java.net.InetSocketAddress ) server.getListenerInfo().get( 0 ).getAddress() ).getPort();
