@@ -37,6 +37,13 @@ import ortus.boxlang.web.MiniServer;
  */
 public class FrameworkRewritesBuilder implements HandlerBuilder {
 
+	/**
+	 * Matches any request path that contains a script template (cfm, cfml, cfc, cfs, bx, bxm, bxs), optionally followed by path info.
+	 * Such requests must never be rewritten: the template is the script name and everything after it is path info (e.g. /index.cfm/,
+	 * /index.cfm/a/b, /index.cfm//). This mirrors the default pass predicate.
+	 */
+	public static final String SCRIPT_PATH_REGEX = "(?i)^/.+?\\.(cfml|cf[cms]|bx[ms]?)(/.*)?$";
+
 	public String name() {
 		return "framework-rewrite";
 	}
@@ -65,12 +72,7 @@ public class FrameworkRewritesBuilder implements HandlerBuilder {
 				List<PredicatedHandler> ph = PredicatedHandlersParser.parse(
 				    "not regex('^/(ws(?:/.*)?|\\.well-known/.*)')"
 				        + "and not path(/favicon.ico)"
-				        + " and not path-suffix-nocase( '.cfm' )"
-				        + " and not path-suffix-nocase( '.cfc' )"
-				        + " and not path-suffix-nocase( '.cfs' )"
-				        + " and not path-suffix-nocase( '.bxm' )"
-				        + " and not path-suffix-nocase( '.bx' )"
-				        + " and not path-suffix-nocase( '.bxs' )"
+				        + " and not regex( '" + SCRIPT_PATH_REGEX + "' )"
 				        + " and not is-file"
 				        + " and not is-directory -> rewrite( '/" + fileName + "%{DECODED_REQUEST_PATH}' )",
 				    MiniServer.class.getClassLoader()
